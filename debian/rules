@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/architecture.mk
+export CARGO_TARGET_DIR = $(CURDIR)/target
+export RUSTFLAGS = -Dwarnings
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	cargo build --release --locked --offline
+
+override_dh_auto_test:
+	cargo test --locked --offline
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=c11 -Wall -Wextra -Werror -Iinclude tests/abi_smoke.c $(LDFLAGS) -ldl -o target/abi_smoke
+	target/abi_smoke "$(CARGO_TARGET_DIR)/release/librptadv_audio_crosspoint.so"
+
+override_dh_auto_install:
+	install -Dm755 target/release/librptadv_audio_crosspoint.so debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/librptadv_audio_crosspoint.so.1
+	ln -s librptadv_audio_crosspoint.so.1 debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/librptadv_audio_crosspoint.so
+	install -Dm644 include/rptadv_audio_crosspoint_v1.h debian/tmp/usr/include/rptadv_audio_crosspoint_v1.h
+	install -Dm644 debian/rptadv_audio_crosspoint.pc debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig/rptadv_audio_crosspoint.pc

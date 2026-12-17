@@ -1,0 +1,9 @@
+libdir=${pcfiledir}/..
+includedir=${pcfiledir}/../../../include
+abi_version=1
+
+Name: rptadv_audio_crosspoint
+Description: RPT Advanced audio and signaling crosspoint
+Version: 0.1.1
+Libs: -L${libdir} -lrptadv_audio_crosspoint
+Cflags: -I${includedir}

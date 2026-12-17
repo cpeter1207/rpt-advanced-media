@@ -1,0 +1,8 @@
+PROJECT_NAME = RPT Advanced audio crosspoint
+OUTPUT_DIRECTORY = build/docs
+INPUT = include/rptadv_audio_crosspoint_v1.h
+EXTRACT_ALL = YES
+QUIET = YES
+WARN_IF_UNDOCUMENTED = NO
+WARN_AS_ERROR = YES
+GENERATE_LATEX = NO

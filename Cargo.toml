@@ -1,0 +1,10 @@
+[package]
+name = "rptadv-audio-crosspoint"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-2.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
