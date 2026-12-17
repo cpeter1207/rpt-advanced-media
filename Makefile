@@ -1,12 +1,14 @@
 .DEFAULT_GOAL := all
 ARCH := $(shell dpkg --print-architecture)
 TARGET ?= target
+PACKAGE_VERSION ?= 0.1.1
+SOURCE := rpt-advanced-media-$(PACKAGE_VERSION)
 COVERAGE_TOOLCHAIN ?= nightly-2025-06-24
 export COVERAGE_TOOLCHAIN
 export RUSTFLAGS ?= -Dwarnings
 export RUSTDOCFLAGS ?= -Dwarnings
 
-.PHONY: all quality lint static-analysis docs test platform-verify coverage
+.PHONY: all quality lint static-analysis docs test platform-verify coverage dist debian-package-check
 all:
 	cargo build --locked --offline
 
@@ -36,7 +38,17 @@ ifeq ($(ARCH),amd64)
 else
 	$(MAKE) test
 endif
-	sh scripts/package-check.sh
+	+$(MAKE) debian-package-check
 
 coverage:
 	sh scripts/coverage.sh --verify
+
+dist:
+	test "$(PACKAGE_VERSION)" = "$$(dpkg-parsechangelog -S Version)"
+	mkdir -p build
+	tar --transform 's,^,$(SOURCE)/,' -czf "build/$(SOURCE).tar.gz" \
+	    AGENTS.md Cargo.lock Cargo.toml Doxyfile Makefile build.rs \
+	    .github containers debian docs include scripts src tests
+
+debian-package-check: dist
+	sh scripts/package-check.sh "build/$(SOURCE).tar.gz" "$(SOURCE)"
