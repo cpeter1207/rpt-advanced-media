@@ -1,0 +1,3 @@
+usr/lib/*/librptadv_audio_crosspoint.so
+usr/include/rptadv_audio_crosspoint_v1.h
+usr/lib/*/pkgconfig/rptadv_audio_crosspoint.pc

@@ -1,0 +1,24 @@
+Source: rpt-advanced-media
+Section: hamradio
+Priority: optional
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc (>= 1.88)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/cpeter1207/rpt-advanced-media
+
+Package: librptadv-audio-crosspoint1
+Architecture: any
+Multi-Arch: same
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: Real-time PCM and signaling crosspoint for RPT Advanced
+ Versioned library for routing authorized audio and signal blocks between
+ controller inputs and outputs.
+
+Package: librptadv-audio-crosspoint-dev
+Architecture: any
+Multi-Arch: same
+Section: libdevel
+Depends: librptadv-audio-crosspoint1 (= ${binary:Version}), ${misc:Depends}
+Description: Development files for the RPT Advanced audio crosspoint
+ Header and linker symlink for the versioned audio crosspoint library.
