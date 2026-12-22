@@ -1,0 +1,19 @@
+[package]
+name = "rptadv-media-storage"
+version = "0.1.0-alpha1"
+license = "GPL-2.0-or-later"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[dependencies]
+libc = "0.2"
+libloading = "0.8"
+ring = "0.17"
+zeroize.workspace = true
+
+[dev-dependencies]
+uuid.workspace = true
+
+[build-dependencies]
+bindgen = "0.72"

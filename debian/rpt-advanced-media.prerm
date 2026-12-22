@@ -1,0 +1,47 @@
+#!/bin/sh
+set -e
+
+# An upgrade leaves active workers alone. Only the maintenance owner can
+# drain accepted work and retire both workers before removal.
+worker_stopped() {
+    details=$(systemctl --system show --all \
+        --property=LoadState,ActiveState,Result,MainPID,ControlPID,Job "$1") || return 1
+    load='' active='' result='' pid='' control='' job=unknown
+    while IFS='=' read -r key value; do
+        case "$key" in
+            LoadState) load=$value ;;
+            ActiveState) active=$value ;;
+            Result) result=$value ;;
+            MainPID) pid=$value ;;
+            ControlPID) control=$value ;;
+            Job) job=$value ;;
+        esac
+    done <<UNIT
+$details
+UNIT
+    case "$job" in ''|0) ;; *) return 1 ;; esac
+    case "$load:$active" in
+        loaded:inactive) [ "$result:$pid:$control" = success:0:0 ] ;;
+        masked:inactive)
+            case "$result" in ''|success) ;; *) return 1 ;; esac
+            [ "${pid:-0}:${control:-0}" = 0:0 ]
+            ;;
+        *) return 1 ;;
+    esac
+}
+
+if [ -z "${DPKG_ROOT:-}" ] && [ -d /run/systemd/system ]; then
+    case "$1" in
+        remove|deconfigure)
+            for unit in rpt-advanced-speech.service rpt-advanced-media.service; do
+                if ! worker_stopped "$unit"; then
+                    echo "Drain the station and verify $unit stopped cleanly before removal." >&2
+                    exit 1
+                fi
+            done
+            ;;
+        failed-upgrade) exit 1 ;;
+    esac
+fi
+
+#DEBHELPER#

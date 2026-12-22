@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+#DEBHELPER#
+
+# Read the new unit definitions without disturbing a live job. A package
+# version alone cannot tell the operator which binaries are running.
+if [ "$1" = configure ] && [ -z "${DPKG_ROOT:-}" ] && [ -d /run/systemd/system ]; then
+    systemctl --system daemon-reload
+    if [ -n "${2:-}" ]; then
+        printf '%s\n' "rpt-advanced-media: updated executables take effect at each worker's next start." >&2
+    fi
+fi

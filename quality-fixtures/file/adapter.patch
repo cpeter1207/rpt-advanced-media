@@ -1,0 +1,79 @@
+diff --git a/rust/media-support/src/lib.rs b/rust/media-support/src/lib.rs
+index eb4da39d2e3a271a37cbcc8163af138e59448894..2ab0377d1b2dfc60ec4528f75da4c664931f66fa 100644
+--- a/rust/media-support/src/lib.rs
++++ b/rust/media-support/src/lib.rs
+@@ -62,7 +62,16 @@ impl Preparation {
+         if cancelled() {
+             return Err(MediaError::Cancelled);
+         }
+-        let input = process::open_local(path)?;
++        self.decode_file(process::open_local(path)?, cancelled)
++    }
++
++    // Both file entry points give the same decoder its owned stdin.
++    #[cfg(file_adapter)]
++    fn decode_file(
++        &self,
++        input: std::fs::File,
++        cancelled: &impl Fn() -> bool,
++    ) -> Result<provider::MediaStream, MediaError> {
+         let mut command = std::process::Command::new(&self.config.ffmpeg);
+         command.args([
+             "-nostdin",
+diff --git a/rust/media-support/src/provider.rs b/rust/media-support/src/provider.rs
+index ae165044b7d40546f77968a7988f9258fc0ad493..ce11c920dd5c16b36d5dad8663514b7014144e8d 100644
+--- a/rust/media-support/src/provider.rs
++++ b/rust/media-support/src/provider.rs
+@@ -200,6 +200,52 @@ unsafe extern "C" fn open_file(
+     })))
+ }
+
++/// Open a stream from a borrowed read-only regular file, without reopening it.
++///
++/// # Safety
++/// Context and cancellation must be live ABI objects and output must be writable
++/// for one handle. The descriptor must remain open for this call and should not
++/// be read concurrently with the decoder: the duplicate shares its cursor.
++#[cfg(all(file_adapter, target_os = "linux"))]
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn rptadv_file_adapter_open_readonly_fd_v1(
++    context: *const c_void,
++    fd: libc::c_int,
++    cancellation: *const RawCancellation,
++    output: *mut *mut c_void,
++) -> i32 {
++    use std::{fs::File, os::fd::FromRawFd};
++
++    // SAFETY: the foreign caller supplies live objects; open_arguments checks nulls.
++    boundary(catch_unwind(AssertUnwindSafe(|| unsafe {
++        let (preparation, cancellation) = open_arguments(context, cancellation, output)?;
++        let cancelled = || cancelled(cancellation);
++        if cancelled() {
++            return Err(MediaError::Cancelled);
++        }
++        // Validate after duplicating so every later operation uses the same file.
++        let owned = libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 0);
++        if owned < 0 {
++            return Err(crate::process::io_error(std::io::Error::last_os_error()));
++        }
++        let input = File::from_raw_fd(owned);
++        let flags = libc::fcntl(owned, libc::F_GETFL);
++        if flags < 0 {
++            return Err(crate::process::io_error(std::io::Error::last_os_error()));
++        }
++        if flags & (libc::O_ACCMODE | libc::O_PATH) != libc::O_RDONLY
++            || !input
++                .metadata()
++                .map_err(crate::process::io_error)?
++                .is_file()
++        {
++            return Err(MediaError::InvalidRequest);
++        }
++        publish(output, preparation.decode_file(input, &cancelled)?);
++        Ok(())
++    })))
++}
++
+ #[cfg(speech_adapter)]
+ unsafe extern "C" fn open_speech(
+     context: *const c_void,

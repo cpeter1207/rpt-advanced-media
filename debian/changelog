@@ -1,3 +1,10 @@
+rpt-advanced-media (0.1.2) unstable; urgency=medium
+
+  * Package the media and speech workers together without starting them.
+  * Keep crosspoint ABI 1 and require the media facade's read-only FD API.
+
+ -- RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>  Tue, 22 Dec 2026 03:00:00 +0000
+
 rpt-advanced-media (0.1.1) unstable; urgency=medium
 
   * Package the version 1 PCM and signaling crosspoint.

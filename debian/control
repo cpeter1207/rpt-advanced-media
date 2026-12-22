@@ -2,7 +2,13 @@ Source: rpt-advanced-media
 Section: hamradio
 Priority: optional
 Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13), cargo, rustc (>= 1.88)
+Build-Depends: debhelper-compat (= 13), dh-sequence-installsysusers,
+ cargo (>= 1.88), rustc (>= 1.88), libclang-dev, libsystemd-dev,
+ librate-adjusting-pcm-ring3-dev (>= 3.0.0~alpha6),
+ librptadvmedia-dev (>= 0.1.0~alpha3-1),
+ librptadv-file-adapter-dev (>= 0.1.0~alpha36-1),
+ librptadv-speech-adapter-dev (>= 0.1.0~alpha36-1),
+ ffmpeg <!nocheck>, libopus0 <!nocheck>, python3 <!nocheck>
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
 Homepage: https://github.com/cpeter1207/rpt-advanced-media
@@ -22,3 +28,14 @@ Section: libdevel
 Depends: librptadv-audio-crosspoint1 (= ${binary:Version}), ${misc:Depends}
 Description: Development files for the RPT Advanced audio crosspoint
  Header and linker symlink for the versioned audio crosspoint library.
+
+Package: rpt-advanced-media
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, ${shlibs:Depends}, ffmpeg, libopus0,
+ librate-adjusting-pcm-ring3 (>= 3.0.0~alpha6),
+ librptadvmedia1 (>= 0.1.0~alpha3-1),
+ librptadv-file-adapter2 (>= 0.1.0~alpha36-1),
+ librptadv-speech-adapter2 (>= 0.1.0~alpha36-1)
+Description: supervised preparation of RPT Advanced station media
+ Supplies separate media and speech executables for off-station preparation.
+ The station controls playback. Installation does not activate the workers.

@@ -5,11 +5,15 @@ test "$(dpkg --print-architecture)" = amd64
 toolchain=${COVERAGE_TOOLCHAIN:-nightly-2025-06-24}
 root=$(pwd -P)
 report="$root/build/coverage"
-metadata=$(find .github debian scripts src tests include Cargo.toml Cargo.lock Makefile Doxyfile build.rs -type f -print | LC_ALL=C sort | xargs sha256sum)
-identity=$(printf '%s\n' "$metadata" | sha256sum | cut -d' ' -f1)
-mkdir -p "$report"
-if [ "${1:-}" = --run ]; then
-    rm -f -- "$report/source.sha256"
+action=$1
+shift
+test "$#" -gt 0
+for input in "$@"; do test -e "$input"; done
+metadata=$(find "$@" -type f ! -path "*/__pycache__/*" -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
+identity=$(printf "%s\n" "$toolchain" "$metadata" | sha256sum | cut -d" " -f1)
+if [ "$action" = --run ]; then
+    mkdir -p "$report"
+    rm -f -- "$report/source.sha256" "$report/verified.sha256"
     work=$(mktemp -d "$report/work.XXXXXXXX")
     trap 'rm -rf -- "$work"' EXIT
     tools="$(rustc "+$toolchain" --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin"
@@ -34,7 +38,9 @@ if [ "${1:-}" = --run ]; then
     "$tools/llvm-cov" report "$lib" "$@" -instr-profile="$work/coverage.profdata" > "$report/production.txt"
     "$tools/llvm-cov" export "$lib" "$@" -summary-only -instr-profile="$work/coverage.profdata" > "$report/production.json"
     printf '%s\n' "$identity" > "$report/source.sha256"
-elif [ "${1:-}" != --verify ]; then
+elif [ "$action" = --verify ]; then
+    sha256sum --strict --quiet -c "$report/verified.sha256"
+else
     exit 2
 fi
 test -f "$report/source.sha256"
@@ -58,3 +64,7 @@ for key in ("lines", "branches"):
         raise SystemExit(f"Require 100% production {key} coverage")
 PY
 cat "$report/production.txt"
+if [ "$action" = --run ]; then
+    sha256sum build/coverage/source.sha256 build/coverage/production.txt \
+        build/coverage/production.json > "$report/verified.sha256"
+fi
