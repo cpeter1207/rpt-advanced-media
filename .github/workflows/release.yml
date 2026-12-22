@@ -12,6 +12,8 @@ permissions:
 jobs:
   release:
     uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/release.yml@caf62cfe9dd2291d68a07aa02f54e6cc1e8baf8a
+    secrets:
+      APT_INDEX_DISPATCH_TOKEN: ${{ secrets.APT_INDEX_DISPATCH_TOKEN }}
     with:
       native_media: true
       code_ref: ${{ github.sha }}

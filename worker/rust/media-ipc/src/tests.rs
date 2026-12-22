@@ -204,7 +204,7 @@ async fn composed_speech_never_starts_an_incremental_exchange() {
 async fn authenticated_prewarm_discards_a_stale_reply() {
     let uid = service_uid();
     // Keep the Unix path short regardless of the source build directory.
-    let path = std::path::PathBuf::from(format!("worker-{}.sock", Uuid::new_v4()));
+    let path = std::env::temp_dir().join(format!("worker-{}.sock", Uuid::new_v4()));
     let listener = tokio::net::UnixListener::bind(&path).unwrap();
     for stale in [true, false] {
         let (_, result) = tokio::join!(
@@ -285,7 +285,7 @@ async fn wrong_uid_and_partial_negotiation_do_not_lease_the_consumer() {
         .is_err()
     );
     drop(peer);
-    let path = std::path::PathBuf::from(format!("blocked-{}.sock", Uuid::new_v4()));
+    let path = std::env::temp_dir().join(format!("blocked-{}.sock", Uuid::new_v4()));
     let _listener = tokio::net::UnixListener::bind(&path).unwrap();
     assert_eq!(
         prepare(
@@ -485,7 +485,7 @@ mod ordinary_file_admission {
     }
 
     fn fixture() -> (std::path::PathBuf, File) {
-        let path = std::path::PathBuf::from(format!("ordinary-{}.wav", Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("ordinary-{}.wav", Uuid::new_v4()));
         let mut file = OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -697,7 +697,7 @@ async fn upload_reply(
 ) -> io::Result<Option<(u32, Zeroizing<Vec<f32>>)>> {
     let uid = service_uid();
     let id = Identity::new();
-    let path = std::path::PathBuf::from(format!("upload-{}.sock", Uuid::new_v4()));
+    let path = std::env::temp_dir().join(format!("upload-{}.sock", Uuid::new_v4()));
     let listener = tokio::net::UnixListener::bind(&path)?;
     let (_, result) = tokio::join!(
         async {
