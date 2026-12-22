@@ -6,13 +6,14 @@ use std::{
     ffi::c_char,
     os::unix::fs::DirBuilderExt,
     path::PathBuf,
-    sync::atomic::{AtomicBool, AtomicU32, Ordering},
+    sync::atomic::{AtomicBool, AtomicI32, AtomicU32, Ordering},
     time::Duration,
 };
 use tokio::{net::UnixListener, sync::Semaphore, time::timeout};
 
 const AMY: &str = "/usr/share/rpt-advanced/voices/amy-low/amy-low.sherpa.onnx";
 const WAV: &[u8] = b"RIFF\x28\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x22\x56\x00\x00\x44\xac\x00\x00\x02\x00\x10\x00data\x04\x00\x00\x00\x00\x10\x00\x20";
+static SPEECH_POLICY: AtomicI32 = AtomicI32::new(-1);
 static SERIAL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 static RELEASE: AtomicBool = AtomicBool::new(false);
 static HELD: AtomicBool = AtomicBool::new(false);
@@ -39,6 +40,9 @@ unsafe extern "C" fn open_speech(
     _: *const ffi::rptadv_media_cancellation,
     output: *mut *mut c_void,
 ) -> i32 {
+    // SAFETY: a zero PID reads only this provider callback's scheduling policy.
+    let policy = unsafe { nix::libc::sched_getscheduler(0) };
+    SPEECH_POLICY.store(policy, Ordering::Release);
     // SAFETY: the worker borrows both the literal and provisioned model until return.
     let request = unsafe { &*speech };
     let model = unsafe { std::ffi::CStr::from_ptr(request.model) };
@@ -125,10 +129,7 @@ impl Drop for Socket {
     }
 }
 
-async fn first_before_complete(source: Input) {
-    let _serial = SERIAL.lock().await;
-    RELEASE.store(false, Ordering::Release);
-    HELD.store(false, Ordering::Release);
+fn scripted_worker() -> (Arc<Worker>, Socket, UnixListener) {
     assert!(
         Path::new(AMY).is_file(),
         "signed test model must be installed"
@@ -159,6 +160,60 @@ async fn first_before_complete(source: Input) {
         .unwrap();
     let path = directory.0.join("prepare");
     let listener = UnixListener::bind(&path).unwrap();
+    (worker, directory, listener)
+}
+
+#[test]
+fn only_prewarm_opens_speech_at_idle_priority() {
+    use nix::libc::{SCHED_IDLE, SCHED_OTHER};
+
+    // The next uncached foreground open must still run normally on a one-slot pool.
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .max_blocking_threads(1)
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let _serial = SERIAL.lock().await;
+        RELEASE.store(true, Ordering::Release);
+        let (worker, directory, listener) = scripted_worker();
+        worker
+            .owner
+            .bind_speech_cache(rptadv_media_storage::CacheAuthority::Memory)
+            .unwrap();
+        let path = directory.0.join("prepare");
+        let budget = Duration::from_secs(5);
+        for (prewarm, policy) in [(true, SCHED_IDLE), (false, SCHED_OTHER)] {
+            SPEECH_POLICY.store(-1, Ordering::Release);
+            let source = Input::Speech(Speech {
+                text: Zeroizing::new("Station ready.".into()),
+                speed_percent: 100,
+                level_db: 0,
+                prewarm,
+                literal: !prewarm,
+                valid_from: None,
+            });
+            let service = async {
+                let (stream, _) = timeout(budget, listener.accept()).await.unwrap().unwrap();
+                crate::tests::dispatch_speech(Arc::clone(&worker), stream, Path::new(AMY)).await
+            };
+            let request =
+                rptadv_media_ipc::prepare(&path, worker.uid, Identity::new(), source, budget);
+            let (sent, received) = tokio::join!(service, request);
+            sent.unwrap();
+            assert_eq!(received.unwrap().is_none(), prewarm);
+            assert_eq!(SPEECH_POLICY.load(Ordering::Acquire), policy);
+        }
+    });
+}
+
+async fn first_before_complete(source: Input) {
+    let _serial = SERIAL.lock().await;
+    RELEASE.store(false, Ordering::Release);
+    HELD.store(false, Ordering::Release);
+    let (worker, directory, listener) = scripted_worker();
+    let uid = worker.uid;
+    let path = directory.0.join("prepare");
     let speech = matches!(&source, Input::Speech(_));
     let worker = tokio::spawn(async move {
         let (stream, _) = listener.accept().await?;

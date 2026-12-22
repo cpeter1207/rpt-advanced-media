@@ -6,7 +6,7 @@ export CARGO_TARGET_DIR
 # The crosspoint and the worker workspace have separate Cargo.lock files.
 # Keep both namespaces distinct even when the runner supplies a target path.
 WORKER = $(MAKE) -C worker CARGO_TARGET_DIR="$(abspath $(CARGO_TARGET_DIR))/worker"
-PACKAGE_VERSION ?= 0.1.2
+PACKAGE_VERSION ?= 0.1.3
 SOURCE := rpt-advanced-media-$(PACKAGE_VERSION)
 DIST_FILES := AGENTS.md Cargo.lock Cargo.toml Doxyfile Makefile build.rs \
     .github containers debian docs include scripts src tests \
