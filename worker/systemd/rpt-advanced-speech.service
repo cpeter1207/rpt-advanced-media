@@ -1,0 +1,28 @@
+[Unit]
+Description=RPT Advanced station speech preparation
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=rpt-advanced
+Group=rpt-advanced
+UMask=0077
+RuntimeDirectory=rpt-advanced-speech
+RuntimeDirectoryMode=0700
+ExecStart=/usr/libexec/rpt-advanced-speech rpt-advanced /run/rpt-advanced-speech/prepare.sock /usr/share/rpt-advanced/voices/amy-low/amy-low.sherpa.onnx
+Restart=on-failure
+KillMode=control-group
+LimitCORE=0
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX

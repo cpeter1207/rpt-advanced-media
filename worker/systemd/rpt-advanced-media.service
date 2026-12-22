@@ -1,0 +1,38 @@
+[Unit]
+Description=RPT Advanced station media preparation
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=rpt-advanced-media
+Group=rpt-advanced-media
+SupplementaryGroups=rpt-advanced-media-socket
+RuntimeDirectory=rpt-advanced-media
+RuntimeDirectoryMode=0710
+UMask=0007
+Environment=LD_LIBRARY_PATH=/usr/lib/@MULTIARCH@/rpt_advanced
+ExecStart=/usr/libexec/rpt-advanced-media rpt-advanced /run/rpt-advanced-media/prepare.sock /usr/share/rpt-advanced/voices/amy-low/amy-low.sherpa.onnx
+# Notify readiness is completed only after the exact listener is handed off.
+ExecStartPost=:/bin/sh -ec 'd=/run/rpt-advanced-media; p="$d/prepare.sock"; test ! -L "$d"; test -d "$d"; test -O "$d"; test "$(/usr/bin/stat -c %%a -- "$d")" = 710; test ! -L "$p"; test -S "$p"; test -O "$p"; test "$(/usr/bin/stat -c %%a -- "$p")" = 660; /usr/bin/chgrp --no-dereference -- rpt-advanced-media-socket "$p"; exec /usr/bin/chgrp --no-dereference -- rpt-advanced-media-socket "$d"'
+Restart=on-failure
+RestartSec=2s
+TimeoutStartSec=15s
+TimeoutStopSec=5s
+KillMode=control-group
+CPUWeight=20
+MemoryMax=768M
+TasksMax=96
+LimitNOFILE=128
+LimitCORE=0
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=

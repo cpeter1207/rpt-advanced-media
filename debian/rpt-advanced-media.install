@@ -1,0 +1,4 @@
+usr/libexec/rpt-advanced-media
+usr/libexec/rpt-advanced-speech
+usr/lib/systemd/system/rpt-advanced-media.service
+usr/lib/systemd/system/rpt-advanced-speech.service

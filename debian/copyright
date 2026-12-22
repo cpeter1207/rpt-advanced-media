@@ -2,7 +2,7 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Source: https://github.com/cpeter1207/rpt-advanced-media
 
 Files: *
-Copyright: 2026 RPT Advanced contributors
+Copyright: 2026 Chris Peterson and RPT Advanced contributors
 License: GPL-2+
  This program can be redistributed and modified under version 2, or
  any later version, of the GNU General Public License.

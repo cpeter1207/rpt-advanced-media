@@ -1,21 +1,40 @@
 #!/usr/bin/make -f
 include /usr/share/dpkg/architecture.mk
-export CARGO_TARGET_DIR = $(CURDIR)/target
+override export CARGO_TARGET_DIR = $(CURDIR)/target
 export RUSTFLAGS = -Dwarnings
+# Keep line tables until dh_strip separates them into the debug packages.
+export CARGO_PROFILE_RELEASE_DEBUG = 1
 
 %:
 	dh $@
 
 override_dh_auto_build:
+	# Only the facade needs the new entry point at build time.
+	sdk=$$(dpkg-query -W -f='$${Version}' librptadvmedia-dev:$(DEB_HOST_ARCH)) && \
+		runtime=$$(dpkg-query -W -f='$${Version}' librptadvmedia1:$(DEB_HOST_ARCH)) && \
+		test "$$sdk" = "$$runtime" && dpkg --compare-versions "$$sdk" ge 0.1.0~alpha3-1
+	test /usr/lib/$(DEB_HOST_MULTIARCH)/librptadvmedia.so -ef /usr/lib/$(DEB_HOST_MULTIARCH)/librptadvmedia.so.1
+	nm -D --defined-only /usr/lib/$(DEB_HOST_MULTIARCH)/librptadvmedia.so | grep -E ' T rptadv_media_open_readonly_fd_v1(@[^[:space:]]+)?$$'
 	cargo build --release --locked --offline
+	$(MAKE) -C worker CARGO_TARGET_DIR="$(CURDIR)/worker/target" all
 
 override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	cargo test --locked --offline
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=c11 -Wall -Wextra -Werror -Iinclude tests/abi_smoke.c $(LDFLAGS) -ldl -o target/abi_smoke
 	target/abi_smoke "$(CARGO_TARGET_DIR)/release/librptadv_audio_crosspoint.so"
+	$(MAKE) -C worker CARGO_TARGET_DIR="$(CURDIR)/worker/target" test
+endif
 
 override_dh_auto_install:
 	install -Dm755 target/release/librptadv_audio_crosspoint.so debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/librptadv_audio_crosspoint.so.1
 	ln -s librptadv_audio_crosspoint.so.1 debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/librptadv_audio_crosspoint.so
 	install -Dm644 include/rptadv_audio_crosspoint_v1.h debian/tmp/usr/include/rptadv_audio_crosspoint_v1.h
 	install -Dm644 debian/rptadv_audio_crosspoint.pc debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig/rptadv_audio_crosspoint.pc
+	$(MAKE) -C worker CARGO_TARGET_DIR="$(CURDIR)/worker/target" DESTDIR="$(CURDIR)/debian/tmp" install-built
+
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --no-start --no-stop-on-upgrade
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l/usr/lib/$(DEB_HOST_MULTIARCH)/rpt_advanced

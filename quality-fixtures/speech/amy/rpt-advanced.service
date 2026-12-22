@@ -1,0 +1,37 @@
+[Unit]
+Description=Offline selected Product-role fixture, not Product
+After=rpt-advanced-speech.service
+[Service]
+Type=oneshot
+TimeoutStartSec=45s
+User=rpt-advanced
+Group=rpt-advanced
+UMask=0077
+TimeoutStopSec=4s
+Restart=no
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX
+StandardOutput=journal+console
+StandardError=journal+console
+RuntimeDirectory=rpt-speech-matched-client
+RuntimeDirectoryMode=0700
+StateDirectory=rpt-speech-proof
+StateDirectoryMode=0700
+ExecStart=/opt/trial/rpt-speech-matched/client
+# Disposable guest fixture only. The process under test has its original ExecStart.
+Environment=LLVM_PROFILE_FILE=/run/fixture-profiles/amy-client/amy-client-%%p-%%m.profraw
+ReadWritePaths=/run/fixture-profiles/amy-client
+InaccessiblePaths=/run/fixture-profiles/amy-companion
+# Record the retained main PID before inactive oneshots can be garbage-collected.
+ExecStopPost=:/bin/sh -ec 'pid=$(/usr/bin/systemctl show --no-pager -p ExecMainPID --value %n); echo SP_PID1_EXIT %n "$pid" "$INVOCATION_ID" "$SERVICE_RESULT" "$EXIT_CODE" "$EXIT_STATUS"'
