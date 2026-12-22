@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   quality:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@c022653bf6a913ddca7c9a8fe61f34fb7e60ce20
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@3994c2ada0a6a50460a828466e270c0139a4b484
     with:
       code_ref: ${{ github.sha }}
       full: ${{ github.event_name != 'push' }}
