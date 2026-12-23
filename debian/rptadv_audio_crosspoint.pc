@@ -4,6 +4,6 @@ abi_version=1
 
 Name: rptadv_audio_crosspoint
 Description: RPT Advanced audio and signaling crosspoint
-Version: 0.1.2
+Version: 0.1.3
 Libs: -L${libdir} -lrptadv_audio_crosspoint
 Cflags: -I${includedir}

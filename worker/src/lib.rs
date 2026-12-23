@@ -67,6 +67,22 @@ async fn retire<T>(task: tokio::task::JoinHandle<T>) {
     }
 }
 
+/// The speech adapter derives its idle flag from the thread opening the stream.
+/// Join inside the admitted blocking job so cancellation and retirement still
+/// cover the entire preparation and no pooled thread inherits idle priority.
+fn idle_prewarm<T: Send + 'static>(prepare: impl FnOnce() -> T + Send + 'static) -> io::Result<T> {
+    use nix::libc::{SCHED_IDLE, sched_param, sched_setscheduler};
+
+    let task = std::thread::Builder::new().spawn(move || {
+        let params = sched_param { sched_priority: 0 };
+        // SAFETY: PID zero selects this disposable thread. SCHED_IDLE requires priority zero.
+        let result = unsafe { sched_setscheduler(0, SCHED_IDLE, &params) };
+        nix::errno::Errno::result(result)?;
+        Ok(prepare())
+    })?;
+    task.join().unwrap_or(Err(ErrorKind::Other.into()))
+}
+
 /// Keep authored paths out of job input. The companion uses only the
 /// selector committed under the live Product scope. Check the local view
 /// on a blocking thread, before any cache lookup or provider selection.
@@ -302,7 +318,14 @@ impl Worker {
         let cancelled = Arc::new(AtomicBool::new(false));
         let worker = Arc::clone(&self);
         let signal = Arc::clone(&cancelled);
-        let mut task = spawn_blocking(move || worker.prepare(input, &signal));
+        let mut task = spawn_blocking(move || {
+            let prepare = move || worker.prepare(input, &signal);
+            if prewarm {
+                idle_prewarm(prepare).unwrap_or(("unavailable", None))
+            } else {
+                prepare()
+            }
+        });
         let state = tokio::select! {
             biased;
             _=scope_retired(&mut scope)=>Err(ErrorKind::Interrupted.into()),
