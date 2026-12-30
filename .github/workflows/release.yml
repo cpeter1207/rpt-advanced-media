@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/release.yml@077402024981e981c93afec551d766bda18a62fb
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/release.yml@bc7dc2a2562a689ad99866ccfe87c1e66512814e
     secrets:
       APT_INDEX_DISPATCH_TOKEN: ${{ secrets.APT_INDEX_DISPATCH_TOKEN }}
     with:
