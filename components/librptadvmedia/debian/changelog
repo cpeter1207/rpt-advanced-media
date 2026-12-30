@@ -1,0 +1,29 @@
+librptadvmedia (0.1.0~alpha3-2) trixie; urgency=medium
+
+  * Release from the grouped component repository.
+
+ -- RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>  Wed, 30 Dec 2026 14:00:00 -0600
+
+librptadvmedia (0.1.0~alpha3-1) trixie; urgency=medium
+
+  * Add the optional read-only file descriptor entry point to the
+    preparation library and SDK. Keep the v1 table and SONAME unchanged.
+  * Record the new symbol minimum. Reject File providers without the
+    operation while retaining their existing pathname support.
+
+ -- Codex <codex@users.noreply.github.com>  Mon, 21 Dec 2026 23:10:00 +0000
+
+librptadvmedia (0.1.0~alpha2-1) trixie; urgency=medium
+
+  * Add Fluent catalog rendering and generation-bound message projections.
+  * Install both new C headers. Track symbol versions for the original
+    media descriptor and the two new interfaces without changing the SONAME.
+
+ -- Codex <codex@users.noreply.github.com>  Wed, 16 Dec 2026 14:45:00 +0000
+
+librptadvmedia (0.1.0~alpha1-1) trixie; urgency=medium
+
+  * Transfer media adapter admission and source-rate streaming from Product.
+    Provide descriptor v1 and an installed development header.
+
+ -- Codex <codex@users.noreply.github.com>  Tue, 15 Dec 2026 21:14:00 +0000

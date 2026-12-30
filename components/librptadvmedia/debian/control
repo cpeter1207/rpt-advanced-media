@@ -1,0 +1,32 @@
+Source: librptadvmedia
+Section: libs
+Priority: optional
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Build-Depends: cargo (>= 1.88) | cargo-web (>= 1.88), debhelper-compat (= 13), pkg-config, libclang-dev,
+ librptadv-file-adapter-dev (>= 0.1.0~alpha30-1),
+ librptadv-speech-adapter-dev (>= 0.1.0~alpha30-1),
+ rpt-advanced-lang-en-us (>= 1.0.0-1) <!nocheck>,
+ rpt-advanced-lang-en-us (<< 2~) <!nocheck>,
+ rustc (>= 1.88) | rustc-web (>= 1.88)
+Standards-Version: 4.7.2
+Homepage: https://github.com/cpeter1207/librptadvmedia
+Rules-Requires-Root: no
+
+Package: librptadvmedia1
+Architecture: any
+Multi-Arch: same
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: media preparation and Fluent messages for rpt_advanced
+ Validates file and speech providers, controls incremental streams and
+ renders versioned Fluent catalogs and linked message definitions.
+ Language packages supply the installed catalogs independently.
+
+Package: librptadvmedia-dev
+Architecture: any
+Multi-Arch: same
+Depends: ${misc:Depends}, librptadvmedia1 (= ${binary:Version}),
+ librptadv-file-adapter-dev (>= 0.1.0~alpha30-1),
+ librptadv-speech-adapter-dev (>= 0.1.0~alpha30-1)
+Description: development files for rpt_advanced media and Fluent messages
+ Public C headers and pkg-config metadata for dynamic consumers of the
+ media preparation, catalog and projection interfaces.

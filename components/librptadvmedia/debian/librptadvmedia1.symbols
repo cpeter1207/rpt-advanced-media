@@ -1,0 +1,5 @@
+librptadvmedia.so.1 librptadvmedia1 #MINVER#
+ rptadv_media_catalog_descriptor_v1@Base 0.1.0~alpha2
+ rptadv_media_descriptor_v1@Base 0.1.0~alpha1
+ rptadv_media_open_readonly_fd_v1@Base 0.1.0~alpha3
+ rptadv_media_projection_descriptor_v1@Base 0.1.0~alpha2

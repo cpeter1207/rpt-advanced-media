@@ -1,0 +1,5 @@
+usr/include/rptadvmedia/rptadvmedia.h
+usr/include/rptadvmedia/rptadvmedia_catalog.h
+usr/include/rptadvmedia/rptadvmedia_projection.h
+usr/lib/*/librptadvmedia.so
+usr/lib/*/pkgconfig/rptadvmedia.pc
