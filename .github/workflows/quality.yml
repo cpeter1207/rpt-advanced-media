@@ -10,7 +10,18 @@ permissions:
   contents: read
 
 jobs:
+  scope:
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-scope.yml@3ea25784a8e6a2da7ab58d0c51436982d385c4dc
+  libraries:
+    if: github.event_name == 'pull_request' && needs.scope.outputs.libraries == 'true'
+    needs: scope
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@3ea25784a8e6a2da7ab58d0c51436982d385c4dc
+    with:
+      root: components
+      standard-debian: true
   quality:
+    needs: scope
+    if: needs.scope.outputs.service == 'true'
     uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@caf62cfe9dd2291d68a07aa02f54e6cc1e8baf8a
     with:
       code_ref: ${{ github.sha }}
