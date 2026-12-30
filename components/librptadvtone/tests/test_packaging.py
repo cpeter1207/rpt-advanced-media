@@ -25,7 +25,7 @@ class PackagingContracts(unittest.TestCase):
                          ["librptadvtone1", "librptadvtone-dev"])
         self.assertIn("librptadvtone1 (= ${binary:Version})", control)
         self.assertTrue((ROOT / "debian/changelog").read_text().startswith(
-            "librptadvtone (0.1.0~alpha2-1)"))
+            "librptadvtone (0.1.0~alpha2-2)"))
 
 
 if __name__ == "__main__":
