@@ -16,7 +16,7 @@ temporary=$(mktemp -d)
 trap 'rm -rf "$temporary"' EXIT
 chmod 0755 "$temporary"
 cd "$temporary"
-repository=https://cpeter1207.github.io/USBRadioPlus
+repository=https://raw.githubusercontent.com/cpeter1207/USBRadioPlus/862fa5f1d360d145af302e3c2d42d956b899eea2
 curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
     "$repository/usbradioplus-archive-keyring.gpg" --output key.gpg
 fingerprints=$(gpg --batch --quiet --show-keys --with-colons key.gpg |
