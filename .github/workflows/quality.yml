@@ -15,14 +15,14 @@ jobs:
   libraries:
     if: github.event_name == 'pull_request' && needs.scope.outputs.libraries == 'true'
     needs: scope
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@d44a728c076944b091cea07c6a713fc3b85dff16
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@bc7dc2a2562a689ad99866ccfe87c1e66512814e
     with:
       root: components
       standard-debian: true
   quality:
     needs: scope
     if: needs.scope.outputs.service == 'true'
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@d44a728c076944b091cea07c6a713fc3b85dff16
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@bc7dc2a2562a689ad99866ccfe87c1e66512814e
     with:
       code_ref: ${{ github.sha }}
       full: ${{ github.event_name != 'push' }}
