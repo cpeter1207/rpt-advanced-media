@@ -8,6 +8,8 @@ permissions:
   pull-requests: read
 jobs:
   promote:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-release.yml@d44a728c076944b091cea07c6a713fc3b85dff16
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-release.yml@1e0c63c58248934f42fda30f96bb4f3639136f4d
+    secrets:
+      APT_INDEX_DISPATCH_TOKEN: ${{ secrets.APT_INDEX_DISPATCH_TOKEN }}
     with:
       standard-debian: true
