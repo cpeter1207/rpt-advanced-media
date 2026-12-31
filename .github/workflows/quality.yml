@@ -15,7 +15,7 @@ jobs:
   libraries:
     if: github.event_name == 'pull_request' && needs.scope.outputs.libraries == 'true'
     needs: scope
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@1c8af9286d6baf3097a9388381b18f716db3feee
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@29ce6d317f600d3ab8580d73dc106e404acbd9d1
     with:
       root: components
       share-compiler-cache: true
@@ -35,4 +35,4 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-cache-main.yml@1c8af9286d6baf3097a9388381b18f716db3feee
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-cache-main.yml@29ce6d317f600d3ab8580d73dc106e404acbd9d1
