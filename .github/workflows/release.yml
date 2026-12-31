@@ -5,6 +5,7 @@ on:
     tags: ['v*']
 
 permissions:
+  actions: read
   contents: write
   checks: read
   pull-requests: read
@@ -16,5 +17,6 @@ jobs:
       APT_INDEX_DISPATCH_TOKEN: ${{ secrets.APT_INDEX_DISPATCH_TOKEN }}
     with:
       native_media: true
+      reuse_packages: true
       code_ref: ${{ github.sha }}
       tag: ${{ github.ref_name }}

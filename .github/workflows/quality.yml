@@ -27,3 +27,4 @@ jobs:
       code_ref: ${{ github.sha }}
       full: ${{ github.event_name != 'push' }}
       native_media: true
+      retain_packages: true
