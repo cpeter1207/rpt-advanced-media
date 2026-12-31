@@ -15,9 +15,10 @@ jobs:
   libraries:
     if: github.event_name == 'pull_request' && needs.scope.outputs.libraries == 'true'
     needs: scope
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@bc7dc2a2562a689ad99866ccfe87c1e66512814e
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@29ce6d317f600d3ab8580d73dc106e404acbd9d1
     with:
       root: components
+      share-compiler-cache: true
       standard-debian: true
   quality:
     needs: scope
@@ -28,3 +29,10 @@ jobs:
       full: ${{ github.event_name != 'push' }}
       native_media: true
       retain_packages: true
+  cache:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-cache-main.yml@29ce6d317f600d3ab8580d73dc106e404acbd9d1
